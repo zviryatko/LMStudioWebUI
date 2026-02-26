@@ -1,0 +1,13 @@
+services:
+  nginx:
+    build: .
+    container_name: lmstudiowebui_nginx
+    volumes:
+      - ./html:/usr/share/nginx/html
+    network_mode: "host"
+
+  mmar:
+    image: ghcr.io/yusuf-musleh/mmar:v0.3.0
+    container_name: lmstudiowebui_mmar
+    command: ["client", "--local-port", "8888", "--tunnel-host", "pxduq8.mmar.dev"]
+    network_mode: "host"
