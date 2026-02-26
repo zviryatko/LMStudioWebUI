@@ -9,5 +9,6 @@ services:
   mmar:
     image: ghcr.io/yusuf-musleh/mmar:v0.3.0
     container_name: lmstudiowebui_mmar
-    command: ["client", "--local-port", "8888", "--tunnel-host", "pxduq8.mmar.dev"]
+    # Use MMAR_DOMAIN
+    command: ["client", "--local-port", "8888", "--tunnel-host", $MMAR_DOMAIN]
     network_mode: "host"
