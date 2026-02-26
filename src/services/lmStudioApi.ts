@@ -27,7 +27,7 @@ export class LMStudioApi {
 
   async *streamChatCompletion(
     request: ChatCompletionRequest
-  ): AsyncGenerator<{ content?: string; reasoning?: string; done: boolean }> {
+  ): AsyncGenerator<{ content?: string; reasoning?: string; done: boolean; usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number } }> {
     const response = await fetch(`${this.baseUrl}/v1/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -70,8 +70,11 @@ export class LMStudioApi {
                 yield {
                   content: delta.content,
                   reasoning: delta.reasoning,
-                  done: false
+                  done: false,
+                  usage: parsed.usage
                 };
+              } else if (parsed.usage) {
+                yield { done: false, usage: parsed.usage };
               }
             } catch (err) {
               console.error('Error parsing stream chunk', err);

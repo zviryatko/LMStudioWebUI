@@ -1,7 +1,16 @@
+export interface MessageMetrics {
+  tokensPerSec: number;
+  totalTokens: number;
+  elapsedMs: number;
+  promptTokens?: number;
+  completionTokens?: number;
+}
+
 export interface Message {
   content: string;
   isUser: boolean;
-  metrics?: string;
+  metrics?: MessageMetrics;
+  isStreaming?: boolean;
   isImage: boolean;
   imageData?: string;
   text?: string;

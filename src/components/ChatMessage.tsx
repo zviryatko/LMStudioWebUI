@@ -20,11 +20,16 @@ declare global {
   }
 }
 
+const formatDuration = (ms: number): string => {
+  if (ms < 1000) return `${ms}ms`;
+  return `${(ms / 1000).toFixed(1)}s`;
+};
+
 export const ChatMessage = ({ message, currentModel }: ChatMessageProps) => {
   const messageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (messageRef.current) {
+    if (messageRef.current && !message.isStreaming) {
       // Highlight code blocks
       const codeBlocks = messageRef.current.querySelectorAll('pre code');
       codeBlocks.forEach(block => {
@@ -73,7 +78,7 @@ export const ChatMessage = ({ message, currentModel }: ChatMessageProps) => {
         }
       });
     }
-  }, [message.content]);
+  }, [message.content, message.isStreaming]);
 
   const renderContent = () => {
     if (message.isImage && message.imageData) {
@@ -86,8 +91,56 @@ export const ChatMessage = ({ message, currentModel }: ChatMessageProps) => {
       );
     }
 
+    if (message.isStreaming) {
+      // Plain text during streaming to avoid markdown jank mid-sentence
+      return (
+        <div className="streaming-content">
+          <span style={{ whiteSpace: 'pre-wrap' }}>{message.content}</span>
+          <span className="streaming-cursor" />
+        </div>
+      );
+    }
+
     const html = window.marked?.parse(message.content) || message.content;
     return <div dangerouslySetInnerHTML={{ __html: html }} />;
+  };
+
+  const renderMetrics = () => {
+    const m = message.metrics;
+    if (!m) return null;
+
+    if (message.isStreaming) {
+      return (
+        <div className="message-metrics streaming-metrics">
+          <span className="metrics-live-dot" />
+          <span>{m.tokensPerSec.toFixed(1)} tok/s</span>
+          <span className="metrics-sep">·</span>
+          <span>{m.totalTokens} tokens</span>
+          <span className="metrics-sep">·</span>
+          <span>{formatDuration(m.elapsedMs)}</span>
+        </div>
+      );
+    }
+
+    return (
+      <div className="message-metrics">
+        <span title="Generation speed">{m.tokensPerSec.toFixed(1)} tok/s</span>
+        {m.completionTokens != null && (
+          <>
+            <span className="metrics-sep">·</span>
+            <span title="Completion tokens">{m.completionTokens} tokens</span>
+          </>
+        )}
+        {m.promptTokens != null && (
+          <>
+            <span className="metrics-sep">·</span>
+            <span title="Prompt tokens">{m.promptTokens} prompt</span>
+          </>
+        )}
+        <span className="metrics-sep">·</span>
+        <span title="Generation time">{formatDuration(m.elapsedMs)}</span>
+      </div>
+    );
   };
 
   return (
@@ -100,9 +153,7 @@ export const ChatMessage = ({ message, currentModel }: ChatMessageProps) => {
         <div className="message-model">{currentModel}</div>
       )}
       <div className="message-content">{renderContent()}</div>
-      {message.metrics && (
-        <div className="message-metrics">{message.metrics}</div>
-      )}
+      {renderMetrics()}
     </div>
   );
 };

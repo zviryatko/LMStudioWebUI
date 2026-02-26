@@ -10,10 +10,23 @@ interface ChatContainerProps {
 export const ChatContainer = ({ messages, currentModel }: ChatContainerProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const isStreamingRef = useRef(false);
+
   useEffect(() => {
-    if (containerRef.current) {
-      containerRef.current.scrollTop = containerRef.current.scrollHeight;
+    const lastMsg = messages[messages.length - 1];
+    const streaming = !!lastMsg?.isStreaming;
+
+    if (!containerRef.current) return;
+
+    const el = containerRef.current;
+    // Always scroll when a new message is added, or keep scrolled during streaming
+    // only if user hasn't scrolled up
+    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+
+    if (!isStreamingRef.current || atBottom || streaming) {
+      el.scrollTop = el.scrollHeight;
     }
+    isStreamingRef.current = streaming;
   }, [messages]);
 
   return (

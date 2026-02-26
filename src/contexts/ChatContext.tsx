@@ -9,6 +9,7 @@ interface ChatContextType {
   deleteChat: (chatId: number) => void;
   switchChat: (chat: Chat) => void;
   addMessage: (message: Message) => void;
+  updateLastMessage: (updater: (msg: Message) => Message) => void;
   updateChatName: (chatId: number, name: string) => void;
 }
 
